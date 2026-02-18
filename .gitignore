@@ -1,0 +1,23 @@
+# Build output
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CTestTestfile.cmake
+cmake_install.cmake
+Makefile
+Testing/
+
+# vcpkg artifacts (if present in repo)
+vcpkg_installed/
+.vcpkg-root
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs / runtime output
+logs/
+*.log
