@@ -19,7 +19,7 @@ protected:
             temp_dir_ + "invalid_config.json",
             temp_dir_ + "invalid_port_config.json",
             temp_dir_ + "negative_port_config.json",
-            temp_dir_ + "missing_section_config.json",
+            temp_dir_ + "applied_config.json",
             temp_dir_ + "min_port_config.json",
             temp_dir_ + "max_port_config.json",
             temp_dir_ + "common_port_config.json"
@@ -116,21 +116,24 @@ TEST_F(ConfigTest, NegativePortTest) {
     EXPECT_FALSE(result);
 }
 
-// 测试缺少必要配置节
-TEST_F(ConfigTest, MissingServerSectionTest) {
-    std::string missing_section_file = temp_dir_ + "missing_section_config.json";
-    std::ofstream file(missing_section_file);
+// 测试配置文件中的参数是否生效（server.port）
+TEST_F(ConfigTest, ConfigFileValuesAppliedTest) {
+    std::string applied_file = temp_dir_ + "applied_config.json";
+    std::ofstream file(applied_file);
     file << R"({
-        "other": {
-            "value": 123
+        "server": {
+            "port": 3000
         }
     })";
     file.close();
 
     Config& config = Config::GetInstance();
-    bool result = config.LoadFromFile(missing_section_file);
+    bool result = config.LoadFromFile(applied_file);
     EXPECT_TRUE(result);
+    EXPECT_TRUE(config.IsLoaded());
+    EXPECT_EQ(config.GetServerPort(), 3000);
 }
+
 
 // 测试有效端口范围
 TEST_F(ConfigTest, ValidPortRangesTest) {
