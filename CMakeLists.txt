@@ -55,6 +55,9 @@ find_package(nlohmann_json REQUIRED)
 # Check for spdlog (using vcpkg)
 find_package(spdlog REQUIRED)
 
+# Check for httplib
+find_package(httplib CONFIG REQUIRED)
+
 # Check for Google Test (using vcpkg)
 find_package(GTest REQUIRED)
 
