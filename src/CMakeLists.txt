@@ -1,11 +1,13 @@
 # MCP Library
 add_library(mcp_lib STATIC
     config/config.cpp
+    logger/logger.cpp
 )
 
 # 设置 include 路径
 target_include_directories(mcp_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/config
+    ${CMAKE_CURRENT_SOURCE_DIR}/logger
 )
 
 target_link_libraries(mcp_lib
