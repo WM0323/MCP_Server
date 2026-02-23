@@ -6,7 +6,7 @@
 #include <fstream>
 #include <string>
 
-using mcp::logger::Logger;
+using namespace mcp;
 
 class LoggerTest : public ::testing::Test {
 protected:
@@ -22,17 +22,17 @@ protected:
 
     // 初始化为“文件输出”（不输出控制台），便于所有测试读取同一文件
     // 只 init 一次，后续所有测试都复用这一个 logger
-    Logger::getInstance().init("test_logger", test_log_file_, 1024 * 1024, 2, false);
+    MCP_LOGGER.init("test_logger", test_log_file_, 1024 * 1024, 2, false);
 
     // 设为 trace，保证所有级别都能写入（各 test 再按需 setLevel）
-    Logger::getInstance().setLevel(spdlog::level::trace);
+    MCP_LOGGER.setLevel(spdlog::level::trace);
 
     // 清空文件
     TruncateLogFile();
   }
 
   static void TearDownTestSuite() {
-    Logger::getInstance().shutdown();
+    MCP_LOGGER.shutdown();
     if (std::filesystem::exists(test_log_dir_)) {
       std::filesystem::remove_all(test_log_dir_);
     }
@@ -65,7 +65,7 @@ std::string LoggerTest::test_log_file_;
 
 // 测试 Logger 初始化（在 SetUpTestSuite 已完成，这里验证状态）
 TEST_F(LoggerTest, InitializationTest) {
-  auto logger = Logger::getInstance().getLogger();
+  auto logger = MCP_LOGGER.getLogger();
   ASSERT_NE(logger, nullptr);
   EXPECT_EQ(logger->name(), "test_logger");
   EXPECT_TRUE(std::filesystem::exists(test_log_file_));
@@ -73,14 +73,14 @@ TEST_F(LoggerTest, InitializationTest) {
 
 // 测试文件日志输出
 TEST_F(LoggerTest, FileOutputTest) {
-  auto logger = Logger::getInstance().getLogger();
+  auto logger = MCP_LOGGER.getLogger();
   ASSERT_NE(logger, nullptr);
 
   logger->info("Test info message");
   logger->warn("Test warning message");
   logger->error("Test error message");
 
-  Logger::getInstance().flush();
+  MCP_LOGGER.flush();
 
   EXPECT_TRUE(std::filesystem::exists(test_log_file_));
   std::string content = ReadAll();
@@ -92,9 +92,9 @@ TEST_F(LoggerTest, FileOutputTest) {
 
 // 测试日志级别设置
 TEST_F(LoggerTest, LogLevelTest) {
-  Logger::getInstance().setLevel(spdlog::level::warn);
+  MCP_LOGGER.setLevel(spdlog::level::warn);
 
-  auto logger = Logger::getInstance().getLogger();
+  auto logger = MCP_LOGGER.getLogger();
   ASSERT_NE(logger, nullptr);
 
   logger->debug("Debug message - should not appear");
@@ -102,7 +102,7 @@ TEST_F(LoggerTest, LogLevelTest) {
   logger->warn("Warn message - should appear");
   logger->error("Error message - should appear");
 
-  Logger::getInstance().flush();
+  MCP_LOGGER.flush();
 
   std::string content = ReadAll();
 
@@ -112,7 +112,7 @@ TEST_F(LoggerTest, LogLevelTest) {
   EXPECT_NE(content.find("Error message - should appear"), std::string::npos);
 
   // 还原为 trace，避免影响后续测试
-  Logger::getInstance().setLevel(spdlog::level::trace);
+  MCP_LOGGER.setLevel(spdlog::level::trace);
 }
 
 // 测试日志宏

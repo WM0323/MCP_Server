@@ -39,8 +39,10 @@ private:
     bool m_initialized_ = false;
 };
 
+}//logger
+
 // 便捷宏：获取 Logger 单例引用
-#define MCP_LOGGER Logger::getInstance()
+#define MCP_LOGGER (logger::Logger::getInstance())
 
 /**
  * 初始化日志系统的宏
@@ -195,6 +197,7 @@ private:
             } \
         } \
     } while(0)
+}
 
-}
-}
+
+
