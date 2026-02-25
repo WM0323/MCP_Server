@@ -5,6 +5,8 @@ add_library(mcp_lib STATIC
     json_rpc/stdio_jsonrpc.cpp
     json_rpc/jsonrpc_serialization.cpp
     json_rpc/http_jsonrpc.cpp
+    mcp/types.cpp
+    mcp/mcp_server.cpp
 )
 
 # 设置 include 路径
@@ -12,6 +14,7 @@ target_include_directories(mcp_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/config
     ${CMAKE_CURRENT_SOURCE_DIR}/logger
     ${CMAKE_CURRENT_SOURCE_DIR}/json_rpc
+    ${CMAKE_CURRENT_SOURCE_DIR}/mcp
 )
 
 target_link_libraries(mcp_lib
