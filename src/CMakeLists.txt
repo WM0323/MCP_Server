@@ -29,3 +29,14 @@ target_link_libraries(mcp_lib spdlog::spdlog)
 
 # Link cpp-httplib library (using vcpkg)
 target_link_libraries(mcp_lib httplib::httplib)
+
+# ===================================================================
+# MCP Server - 统一服务器（支持 HTTP/stdio/both 三种模式）
+# ===================================================================
+add_executable(mcp_server
+    mcp_server_main.cpp
+)
+
+target_link_libraries(mcp_server
+    mcp_lib
+)
