@@ -28,7 +28,7 @@ public:
             json error_response = {
                 {"jsonrpc", "2.0"},
                 {"error", {
-                    {"code", -32603},
+                    {"code", jsonrpc_errc::InternalError},
                     {"message", "Internal server error"}
                 }},
                 {"id", nullptr}
@@ -78,7 +78,7 @@ HttpJsonRpcServer::HttpJsonRpcServer(
             json error_response = {
                 {"jsonrpc", "2.0"},
                 {"error", {
-                    {"code", -32603},
+                    {"code", jsonrpc_errc::InternalError},
                     {"message", e.what()}
                 }},
                 {"id", nullptr}
