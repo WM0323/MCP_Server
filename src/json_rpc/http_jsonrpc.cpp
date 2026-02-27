@@ -133,18 +133,33 @@ void HttpJsonRpcServer::register_sse_endpoint(const std::string& path, SseCallba
         res.set_chunked_content_provider(
             "text/event-stream",
             [callback](size_t /*offset*/, httplib::DataSink& sink) {
+                // NOTE: When client disconnects, sink.write(...) will fail.
+                // We treat that as a signal to stop the SSE loop and close the connection.
                 auto send_event = [&sink](const std::string& data) {
-                    std::string event = "data: " + data + "\n\n";
-                    sink.write(event.c_str(), event.size());
+                    const std::string event = "data: " + data + "\n\n";
+
+                    // httplib::DataSink::write returns bool (success)
+                    // If it fails, client is gone -> stop.
+                    if (!sink.write(event.c_str(), event.size())) {
+                        throw std::runtime_error("SSE write failed (client disconnected)");
+                    }
                 };
 
                 try {
                     callback(send_event);
                 } catch (const std::exception& e) {
-                    MCP_LOG_ERROR("SSE callback error: {}", e.what());
+                    // Most common: client disconnected -> write failed -> we land here.
+                    MCP_LOG_INFO("SSE stream closed: {}", e.what());
+                    // Returning false tells httplib to stop streaming and close connection.
+                    return false;
+                } catch (...) {
+                    MCP_LOG_INFO("SSE stream closed: unknown exception");
+                    return false;
                 }
 
-                return true;
+                // If callback returns normally, we also stop the stream (one-shot provider).
+                // Your callback typically runs a loop, so it won't return until disconnect/shutdown.
+                return false;
             }
         );
     });
