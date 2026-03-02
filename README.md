@@ -1,93 +1,151 @@
-# MCP_server
+# MCP Server
 
+Modern MCP (Model Context Protocol) server implemented in C++17, providing tools, resources, and prompts over HTTP and stdio JSON‑RPC.
 
+### Features
 
-## Getting started
+- **MCP tools**:
+  - `echo`: echo back a `message` string.
+  - `calculate`: basic arithmetic on `a` and `b` (`add`, `subtract`, `multiply`, `divide`).
+  - `get_time`: returns current system time.
+  - `get_weather`: simulated weather report for a given `city`.
+  - `write_file`: write arbitrary `content` to a file `path` on the server.
+- **Resources**:
+  - `system://info`: basic server/system information.
+  - `config://server`: current server configuration (port, log level, etc.).
+- **Prompts**:
+  - `code_review`: builds a prompt for reviewing source code in a given `language`.
+- **Transports**:
+  - HTTP JSON‑RPC server (with SSE event streams).
+  - Stdio JSON‑RPC server.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Build
 
-## Add your files
+This project uses CMake and vcpkg for dependency management.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+**Dependencies (via vcpkg):**
 
+- `curl`
+- `nlohmann-json`
+- `spdlog`
+- `httplib`
+- `gtest` (for tests)
+
+**Configure and build (Linux/macOS):**
+
+```bash
+git clone <this-repo-url> mcp_server
+cd mcp_server
+
+# Configure with vcpkg toolchain
+cmake -S . -B build \
+  -DCMAKE_TOOLCHAIN_FILE=/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake \
+  -DCMAKE_BUILD_TYPE=Release
+
+cmake --build build --target mcp_server
 ```
-cd existing_repo
-git remote add origin http://git.cpptrain.top/xiaosun/mcp_server.git
-git branch -M main
-git push -uf origin main
+
+The main executable will be built as `mcp_server` in the `build` tree (exact path may vary by generator).
+
+---
+
+## Configuration
+
+Default configuration is in `config/server.json`:
+
+```json
+{
+  "server": {
+    "port": 8080
+  },
+  "logging": {
+    "log_file_path": "/tmp/mcp_server.log",
+    "log_level": "debug",
+    "log_file_size": 52428800,
+    "log_file_count": 5,
+    "log_console_output": true
+  }
+}
 ```
 
-## Integrate with your tools
+You can point the server to an alternative config file with:
 
-- [ ] [Set up project integrations](http://git.cpptrain.top/xiaosun/mcp_server/-/settings/integrations)
+```bash
+./build/src/mcp_server --config /path/to/config.json
+```
 
-## Collaborate with your team
+---
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## Running the server
 
-## Test and Deploy
+From the project root after building:
 
-Use the built-in continuous integration in GitLab.
+```bash
+# HTTP JSON-RPC server only
+./build/src/mcp_server --mode http --port 8080
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# Stdio JSON-RPC server only
+./build/src/mcp_server --mode stdio
 
-***
+# Both HTTP and stdio
+./build/src/mcp_server --mode both --port 8080
+```
 
-# Editing this README
+**Common options:**
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- `--mode`: `http` (default), `stdio`, or `both`.
+- `--config FILE`: path to configuration JSON (defaults to `../../config/server.json` relative to the binary).
+- `--host HOST`: HTTP bind address (default `0.0.0.0`).
+- `--port PORT`: HTTP port (default from config file).
 
-## Suggestions for a good README
+Run:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```bash
+./build/src/mcp_server --help
+```
 
-## Name
-Choose a self-explaining name for your project.
+to see the full usage text.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## HTTP JSON‑RPC overview
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+When running in HTTP mode, the server exposes:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- **JSON‑RPC**: main HTTP endpoint (path is defined in the `HttpJsonRpcServer` implementation, typically something like `/json-rpc`).
+- **Server‑Sent Events (SSE)**:
+  - `/sse/events`: periodic server status events.
+  - `/sse/tool_calls`: stream of tool call events.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Supported JSON‑RPC methods include:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- `initialize`
+- `tools/list`, `tools/call`
+- `resources/list`, `resources/read`
+- `prompts/list`, `prompts/get`
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Your MCP client (e.g., an IDE or automation framework) should call these methods following the MCP specification.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+---
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Running tests
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+If GoogleTest is available via vcpkg, tests are enabled via CTest:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+cmake -S . -B build \
+  -DCMAKE_TOOLCHAIN_FILE=/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake
+
+cmake --build build
+cd build
+ctest
+```
+
+---
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project is licensed under the MIT License – see the [LICENSE](LICENSE) file for details.
+
